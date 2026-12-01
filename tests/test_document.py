@@ -1,11 +1,12 @@
 """Document semantics, source metadata, and parser regressions."""
 
-import copy
 import json
 import math
+from copy import deepcopy
 
 import pytest
 from hypothesis import given, strategies
+from hypothesis.strategies import dictionaries
 
 from jsonc_document import (
     Document,
@@ -211,7 +212,7 @@ _JSON_VALUES = strategies.recursive(
     base=_JSON_SCALARS,
     extend=lambda children: (
         strategies.lists(elements=children, max_size=5)
-        | strategies.dictionaries(
+        | dictionaries(
             keys=strategies.text(max_size=12), values=children, max_size=5
         )
     ),
@@ -234,7 +235,7 @@ def test_exception_copy() -> None:
     with pytest.raises(expected_exception=JSONCDecodeError) as caught:
         _ = loads(source="/* heading */\r{a: !}")
     original = caught.value
-    restored = copy.deepcopy(x=original)
+    restored = deepcopy(x=original)
     assert restored is not original
     assert (restored.msg, restored.doc, restored.pos, restored.reason) == (
         original.msg,
