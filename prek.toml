@@ -2,7 +2,7 @@
 # See https://prek.j178.dev for more information.
 #:schema https://www.schemastore.org/prek.json
 
-exclude = "^tests/conformance/"
+exclude = { glob = "tests/conformance/**" }
 fail_fast = true
 default_install_hook_types = [
   "pre-commit",
@@ -93,7 +93,7 @@ hooks = [
   },
   {
     id = "file-contents-sorter",
-    files = 'spelling_private_dict\.txt$',
+    files = { glob = "**/spelling_private_dict.txt" },
     priority = 110,
     stages = ["pre-commit"],
     groups = ["fast"]
@@ -527,7 +527,7 @@ hooks = [
     entry = "uv run --group=dev vale sync",
     language = "python",
     pass_filenames = false,
-    files = '(\.(rst|md)$|^\.vale\.ini$)',
+    files = { glob = ["**/*.{rst,md}", ".vale.ini"] },
     additional_dependencies = ["uv==0.13.0"],
     stages = ["pre-commit"],
     groups = ["fast"]
@@ -602,7 +602,7 @@ hooks = [
     entry = "uv run --group=dev pyproject-fmt",
     language = "python",
     types_or = ["toml"],
-    files = "pyproject.toml",
+    files = { glob = "**/pyproject.toml" },
     additional_dependencies = ["uv==0.13.0"],
     priority = 200,
     stages = ["pre-commit"],
