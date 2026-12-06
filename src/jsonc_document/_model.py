@@ -68,7 +68,7 @@ class Document:
         return self.root.value
 
     @property
-    def comments(self) -> tuple[Token, ...]:
+    def comments(self) -> tuple[Token, ...]:  # noqa: NTR001
         """Return line and block comments in source order."""
         return tuple(
             token for token in self.tokens if token.kind == TokenKind.COMMENT
@@ -122,7 +122,7 @@ class JSONCDecodeError(json.JSONDecodeError):
         self.args = (formatted,)
 
     @override
-    def __reduce__(
+    def __reduce__(  # noqa: NTR001
         self,
     ) -> tuple[
         Callable[..., "JSONCDecodeError"], tuple[str, str, int, ErrorKind]

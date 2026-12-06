@@ -212,7 +212,7 @@ class _Parser:
             )
         )
 
-    def parse(self) -> Node:
+    def parse(self) -> Node:  # noqa: NTR001
         """Build a complete syntax tree or report the first invalid
         token.
         """
@@ -241,7 +241,7 @@ class _Parser:
         return self.root
 
 
-def parse(*, source: str) -> Document:
+def parse(*, source: str) -> Document:  # noqa: NTR001
     """
     Parse a JSONC document, retaining tokens, comments, and source
     spans.
