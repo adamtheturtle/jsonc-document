@@ -8,18 +8,6 @@ from typing import TypedDict, Unpack, override
 
 from jsonc_document.types import Scalar, Value
 
-__all__ = (
-    "Document",
-    "ErrorKind",
-    "JSONCDecodeError",
-    "Node",
-    "Token",
-    "TokenKind",
-    # Older pickles look up the original constructor by module and name.
-    "_restore_error",
-)
-
-
 _REDUCE_EXCEPTION: Callable[[BaseException], str | tuple[object, ...]] = (
     BaseException.__reduce__
 )
@@ -164,12 +152,3 @@ class JSONCDecodeError(json.JSONDecodeError):
             f"(char {position})"
         )
         self.args = (display_message,)
-
-
-def _restore_error(
-    message: str, source: str, position: int, reason: ErrorKind
-) -> JSONCDecodeError:
-    """Restore an exception serialized with an older package version."""
-    return JSONCDecodeError(
-        message=message, source=source, position=position, reason=reason
-    )
