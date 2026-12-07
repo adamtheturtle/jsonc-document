@@ -4,9 +4,13 @@ import dataclasses
 import enum
 import json
 from collections.abc import Callable
-from typing import override
+from typing import TypedDict, Unpack, overload, override
 
 from jsonc_document.types import Scalar, Value
+
+_REDUCE_EXCEPTION: Callable[[BaseException], str | tuple[object, ...]] = (
+    BaseException.__reduce__
+)
 
 
 class TokenKind(enum.Enum):
@@ -91,6 +95,15 @@ class ErrorKind(enum.Enum):
     DEPTH = enum.auto()
 
 
+class _ErrorDetails(TypedDict, total=False):
+    """Source information for a decoding error."""
+
+    message: str
+    source: str
+    position: int
+    reason: ErrorKind
+
+
 class JSONCDecodeError(json.JSONDecodeError):
     """
     A syntax or data-policy error with original source coordinates.
@@ -104,39 +117,53 @@ class JSONCDecodeError(json.JSONDecodeError):
     colno: int
     args: tuple[object, ...]
 
+    @override
+    def __reduce__(self) -> str | tuple[object, ...]:
+        """Preserve instance fields using the built-in exception
+        reducer.
+        """
+        return _REDUCE_EXCEPTION(self)
+
+    @overload
     def __init__(
         self, *, message: str, source: str, position: int, reason: ErrorKind
+    ) -> None: ...
+
+    @overload
+    def __init__(self, display_message: str, /) -> None: ...
+
+    def __init__(
+        self, *formatted: str, **details: Unpack[_ErrorDetails]
     ) -> None:
         """Record a structured failure at its original source location."""
-        self.reason = reason
+        if len(formatted) != 0:
+            # Pickle reapplies the original fields after this constructor.
+            (display_message,) = formatted
+            self.reason = ErrorKind.SYNTAX
+            super().__init__(msg=display_message, doc="", pos=0)
+            self.lineno = 1
+            self.colno = 1
+            self.args = (display_message,)
+            return
+        match details:
+            case {
+                "message": message,
+                "source": source,
+                "position": position,
+                "reason": reason,
+            }:
+                self.reason = reason
+            case _:
+                missing = "Provide message, source, position, and reason"
+                raise TypeError(missing)
         super().__init__(msg=message, doc=source, pos=position)
         prefix = source[:position].replace("\r\n", "\n")
         for ending in ("\r",):
             prefix = prefix.replace(ending, "\n")
         self.lineno = prefix.count("\n") + 1
         self.colno = len(prefix.rsplit(sep="\n", maxsplit=1)[-1]) + 1
-        formatted = (
+        display_message = (
             f"{message}: line {self.lineno} column {self.colno} "
             f"(char {position})"
         )
-        self.args = (formatted,)
-
-    @override
-    def __reduce__(
-        self,
-    ) -> tuple[
-        Callable[..., "JSONCDecodeError"], tuple[str, str, int, ErrorKind]
-    ]:
-        """Retain source coordinates and reason when copying or
-        serializing.
-        """
-        return _restore_error, (self.msg, self.doc, self.pos, self.reason)
-
-
-def _restore_error(
-    message: str, source: str, position: int, reason: ErrorKind, /
-) -> JSONCDecodeError:
-    """Restore a serialized exception through its keyword argument API."""
-    return JSONCDecodeError(
-        message=message, source=source, position=position, reason=reason
-    )
+        self.args = (display_message,)

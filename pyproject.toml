@@ -34,18 +34,20 @@ dev = [
     "doc8-inline-markup==2026.11.18.3",
     "doccmd==2026.9.16.1",
     "furo==2025.12.19",
-    "hypothesis==6.170.17",
+    "hypothesis==6.170.24",
+    "import-linter==2.17",
     "interrogate==1.7.0",
     "mypy==2.4.1",
     "mypy-pytest-parametrize==2026.10.5.1",
     "mypy-strict-kwargs==2026.10.19",
     "myst-parser==5.2.0",
     "no-defaults==2026.9.1",
+    "no-tuple-returns==2026.12.7",
     "prek==0.5.12",
     "pydocstringformatter==1.0.0",
-    "pylint[spelling]==4.1.4",
+    "pylint[spelling]==4.1.5",
     "pylint-per-file-ignores==4.0.0",
-    "pyproject-fmt==2.31.2",
+    "pyproject-fmt==2.31.3",
     "pyrefly==1.5.0",
     "pyright==1.1.414",
     "pyroma==5.0.1",
@@ -64,7 +66,7 @@ dev = [
     "sphinxcontrib-spelling==8.0.2",
     "strict-kwargs==2026.12.7.post1",
     "towncrier==26.9.0",
-    "ty==0.0.112",
+    "ty==0.0.114",
     "vale==3.28.1.0",
     "vulture==2.16",
     "yamlfix==1.19.1",
@@ -280,6 +282,23 @@ whitelines = 1
 private_only = true
 per_file_enforcement."scripts/**" = "all"
 per_file_enforcement."tests/**" = "all"
+
+[tool.importlinter]
+root_package = "jsonc_document"
+
+[[tool.importlinter.contracts]]
+id = "document-layers"
+name = "Parsing depends on lexing, the document model, and shared types in that order"
+type = "layers"
+layers = [
+    "_parser",
+    "_lexer",
+    "_model",
+    "types",
+]
+containers = [
+    "jsonc_document",
+]
 
 [tool.strict_kwargs]
 require_explicit_parameter_kinds = true
