@@ -108,8 +108,6 @@ class JSONCDecodeError(json.JSONDecodeError):
     """
 
     reason: ErrorKind
-    lineno: int
-    colno: int
     args: tuple[object, ...]
 
     # The built-in exception reducer preserves both the display message
@@ -120,14 +118,19 @@ class JSONCDecodeError(json.JSONDecodeError):
         self, *formatted: str, **details: Unpack[_ErrorDetails]
     ) -> None:
         """Record a structured failure at its original source location."""
-        if formatted:
+        if len(formatted) != 0:
             # Pickle reapplies the original fields after this constructor.
             (display_message,) = formatted
             self.reason = ErrorKind.SYNTAX
             super().__init__(msg=display_message, doc="", pos=0)
             self.args = (display_message,)
         else:
-            self._initialize(**details)
+            self._initialize(
+                message=details["message"],
+                source=details["source"],
+                position=details["position"],
+                reason=details["reason"],
+            )
 
     def _initialize(
         self, *, message: str, source: str, position: int, reason: ErrorKind
