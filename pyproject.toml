@@ -302,5 +302,11 @@ containers = [
 ]
 
 [tool.strict_kwargs]
-select = [ "KW001", "KW003" ]
+select = [ "ALL" ]
+# These exported records support positional construction.
+ignore_definitions = [
+    "src.jsonc_document._model.Document",
+    "src.jsonc_document._model.Node",
+    "src.jsonc_document._model.Token",
+]
 definition_paths = [ "src" ]
