@@ -280,9 +280,3 @@ whitelines = 1
 private_only = true
 per_file_enforcement."scripts/**" = "all"
 per_file_enforcement."tests/**" = "all"
-
-[tool.strict_kwargs]
-# Existing callable contracts retained during the KW003 rollout.
-ignore_definitions = [
-    "src.jsonc_document._model._restore_error",
-]
