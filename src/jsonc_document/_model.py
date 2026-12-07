@@ -91,6 +91,8 @@ class ErrorKind(enum.Enum):
 
 
 class _ErrorDetails(TypedDict):
+    """Source information for a decoding error."""
+
     message: str
     source: str
     position: int
