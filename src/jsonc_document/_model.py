@@ -131,7 +131,9 @@ class JSONCDecodeError(json.JSONDecodeError):
 
     @override
     def __reduce__(self) -> str | tuple[object, ...]:
-        """Preserve instance fields using the built-in exception reducer."""
+        """Preserve instance fields using the built-in exception
+        reducer.
+        """
         return _REDUCE_EXCEPTION(self)
 
     def __init__(
