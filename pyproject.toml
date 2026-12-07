@@ -64,7 +64,7 @@ dev = [
     "sphinx-lint==1.0.2",
     "sphinx-pyproject==0.3.0",
     "sphinxcontrib-spelling==8.0.2",
-    "strict-kwargs==2026.12.7.post1",
+    "strict-kwargs==2026.12.7.post4",
     "towncrier==26.9.0",
     "ty==0.0.114",
     "vale==3.28.1.0",
@@ -302,5 +302,5 @@ containers = [
 ]
 
 [tool.strict_kwargs]
-require_explicit_parameter_kinds = true
+select = [ "KW001", "KW003" ]
 definition_paths = [ "src" ]
