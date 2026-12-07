@@ -4,7 +4,7 @@ import dataclasses
 import enum
 import json
 from collections.abc import Callable
-from typing import TypedDict, Unpack, override
+from typing import TypedDict, Unpack, overload, override
 
 from jsonc_document.types import Scalar, Value
 
@@ -95,7 +95,7 @@ class ErrorKind(enum.Enum):
     DEPTH = enum.auto()
 
 
-class _ErrorDetails(TypedDict):
+class _ErrorDetails(TypedDict, total=False):
     """Source information for a decoding error."""
 
     message: str
@@ -124,6 +124,14 @@ class JSONCDecodeError(json.JSONDecodeError):
         """
         return _REDUCE_EXCEPTION(self)
 
+    @overload
+    def __init__(
+        self, *, message: str, source: str, position: int, reason: ErrorKind
+    ) -> None: ...
+
+    @overload
+    def __init__(self, display_message: str, /) -> None: ...
+
     def __init__(
         self, *formatted: str, **details: Unpack[_ErrorDetails]
     ) -> None:
@@ -137,10 +145,17 @@ class JSONCDecodeError(json.JSONDecodeError):
             self.colno = 1
             self.args = (display_message,)
             return
-        message = details["message"]
-        source = details["source"]
-        position = details["position"]
-        self.reason = details["reason"]
+        match details:
+            case {
+                "message": message,
+                "source": source,
+                "position": position,
+                "reason": reason,
+            }:
+                self.reason = reason
+            case _:
+                missing = "Provide message, source, position, and reason"
+                raise TypeError(missing)
         super().__init__(msg=message, doc=source, pos=position)
         prefix = source[:position].replace("\r\n", "\n")
         for ending in ("\r",):
