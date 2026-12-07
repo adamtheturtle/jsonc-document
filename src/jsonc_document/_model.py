@@ -3,8 +3,6 @@
 import dataclasses
 import enum
 import json
-from collections.abc import Callable
-from typing import override
 
 from jsonc_document.types import Scalar, Value
 
@@ -68,7 +66,7 @@ class Document:
         return self.root.value
 
     @property
-    def comments(self) -> tuple[Token, ...]:  # noqa: NTR001
+    def comments(self) -> tuple[Token, ...]:
         """Return line and block comments in source order."""
         return tuple(
             token for token in self.tokens if token.kind == TokenKind.COMMENT
@@ -104,10 +102,35 @@ class JSONCDecodeError(json.JSONDecodeError):
     colno: int
     args: tuple[object, ...]
 
+    # The built-in exception reducer preserves both the display message
+    # and the instance fields, including the structured reason.
+    __reduce__ = BaseException.__reduce__
+
     def __init__(
-        self, *, message: str, source: str, position: int, reason: ErrorKind
+        self,
+        formatted: str | None = None,
+        /,
+        *,
+        message: str | None = None,
+        source: str | None = None,
+        position: int | None = None,
+        reason: ErrorKind | None = None,
     ) -> None:
         """Record a structured failure at its original source location."""
+        if formatted is not None:
+            # Pickle reapplies the original fields after this constructor.
+            self.reason = ErrorKind.SYNTAX
+            super().__init__(msg=formatted, doc="", pos=0)
+            self.args = (formatted,)
+            return
+        if (
+            message is None
+            or source is None
+            or position is None
+            or reason is None
+        ):
+            msg = "Provide message, source, position, and reason"
+            raise TypeError(msg)
         self.reason = reason
         super().__init__(msg=message, doc=source, pos=position)
         prefix = source[:position].replace("\r\n", "\n")
@@ -121,22 +144,11 @@ class JSONCDecodeError(json.JSONDecodeError):
         )
         self.args = (formatted,)
 
-    @override
-    def __reduce__(  # noqa: NTR001
-        self,
-    ) -> tuple[
-        Callable[..., "JSONCDecodeError"], tuple[str, str, int, ErrorKind]
-    ]:
-        """Retain source coordinates and reason when copying or
-        serializing.
-        """
-        return _restore_error, (self.msg, self.doc, self.pos, self.reason)
-
 
 def _restore_error(
     message: str, source: str, position: int, reason: ErrorKind
 ) -> JSONCDecodeError:
-    """Restore a serialized exception through its keyword argument API."""
+    """Restore an exception serialized with an older package version."""
     return JSONCDecodeError(
         message=message, source=source, position=position, reason=reason
     )

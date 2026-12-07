@@ -3,6 +3,7 @@
 import math
 import re
 from collections.abc import Iterator
+from dataclasses import dataclass
 
 from jsonc_document._model import (
     ErrorKind,
@@ -40,7 +41,15 @@ def _error(*, source: str, position: int, message: str) -> JSONCDecodeError:
     )
 
 
-def _string(*, source: str, start: int) -> tuple[int, str]:  # noqa: NTR001
+@dataclass(frozen=True, slots=True)
+class _DecodedText:
+    """A decoded lexical item and where scanning should resume."""
+
+    end: int
+    value: str
+
+
+def _string(*, source: str, start: int) -> _DecodedText:
     """Read a double-quoted string and decode JSON escape sequences."""
     index = start + 1
     characters: list[str] = []
@@ -49,9 +58,12 @@ def _string(*, source: str, start: int) -> tuple[int, str]:  # noqa: NTR001
         index += 1
         if char == '"':
             decoded = "".join(characters)
-            return index, decoded.encode(
-                encoding="utf-16", errors="surrogatepass"
-            ).decode(encoding="utf-16", errors="surrogatepass")
+            return _DecodedText(
+                end=index,
+                value=decoded.encode(
+                    encoding="utf-16", errors="surrogatepass"
+                ).decode(encoding="utf-16", errors="surrogatepass"),
+            )
         if ord(char) < _CONTROL_BOUNDARY:
             raise _error(
                 source=source,
@@ -168,7 +180,9 @@ def tokenize(*, source: str) -> Iterator[Token]:
             index += 1
         elif char == '"':
             kind = TokenKind.STRING
-            index, value = _string(source=source, start=start)
+            decoded = _string(source=source, start=start)
+            index = decoded.end
+            value = decoded.value
         elif char in "-0123456789":
             kind = TokenKind.NUMBER
             match = _NUMBER.match(string=source, pos=index)
