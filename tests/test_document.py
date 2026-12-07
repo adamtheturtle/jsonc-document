@@ -2,6 +2,7 @@
 
 import json
 import math
+from collections.abc import Callable
 from copy import deepcopy
 
 import pytest
@@ -226,6 +227,18 @@ def test_json_superset(value: Value) -> None:
     source = json.dumps(obj=value)
     actual = loads(source=source)
     assert actual == value
+
+
+@pytest.mark.parametrize(argnames="create_error", argvalues=[JSONCDecodeError])
+def test_exception_rejects_missing_details(
+    *, create_error: Callable[..., ValueError]
+) -> None:
+    """Reject construction without the source fields."""
+    with pytest.raises(
+        expected_exception=TypeError,
+        match="Provide message, source, position, and reason",
+    ):
+        _ = create_error()
 
 
 def test_exception_copy() -> None:
