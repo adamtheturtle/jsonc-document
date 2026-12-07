@@ -35,6 +35,7 @@ dev = [
     "doccmd==2026.9.16.1",
     "furo==2025.12.19",
     "hypothesis==6.170.24",
+    "import-linter==2.17",
     "interrogate==1.7.0",
     "mypy==2.4.1",
     "mypy-pytest-parametrize==2026.10.5.1",
@@ -281,3 +282,20 @@ whitelines = 1
 private_only = true
 per_file_enforcement."scripts/**" = "all"
 per_file_enforcement."tests/**" = "all"
+
+[tool.importlinter]
+root_package = "jsonc_document"
+
+[[tool.importlinter.contracts]]
+id = "document-layers"
+name = "Parsing depends on lexing, the document model, and shared types in that order"
+type = "layers"
+layers = [
+    "_parser",
+    "_lexer",
+    "_model",
+    "types",
+]
+containers = [
+    "jsonc_document",
+]
