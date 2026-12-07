@@ -62,7 +62,7 @@ dev = [
     "sphinx-lint==1.0.2",
     "sphinx-pyproject==0.3.0",
     "sphinxcontrib-spelling==8.0.2",
-    "strict-kwargs==2026.11.14",
+    "strict-kwargs==2026.12.6",
     "towncrier==26.9.0",
     "ty==0.0.112",
     "vale==3.28.1.0",
@@ -280,3 +280,9 @@ whitelines = 1
 private_only = true
 per_file_enforcement."scripts/**" = "all"
 per_file_enforcement."tests/**" = "all"
+
+[tool.strict_kwargs]
+# Existing callable contracts retained during the KW003 rollout.
+ignore_definitions = [
+    "src.jsonc_document._model._restore_error",
+]
