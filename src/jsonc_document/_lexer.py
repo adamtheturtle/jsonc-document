@@ -40,7 +40,7 @@ def _error(*, source: str, position: int, message: str) -> JSONCDecodeError:
     )
 
 
-def _string(*, source: str, start: int) -> tuple[int, str]:
+def _string(*, source: str, start: int) -> tuple[int, str]:  # noqa: NTR001
     """Read a double-quoted string and decode JSON escape sequences."""
     index = start + 1
     characters: list[str] = []
