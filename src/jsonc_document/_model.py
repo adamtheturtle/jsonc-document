@@ -3,6 +3,7 @@
 import dataclasses
 import enum
 import json
+from typing import TypedDict, Unpack
 
 from jsonc_document.types import Scalar, Value
 
@@ -89,6 +90,13 @@ class ErrorKind(enum.Enum):
     DEPTH = enum.auto()
 
 
+class _ErrorDetails(TypedDict):
+    message: str
+    source: str
+    position: int
+    reason: ErrorKind
+
+
 class JSONCDecodeError(json.JSONDecodeError):
     """
     A syntax or data-policy error with original source coordinates.
@@ -107,30 +115,22 @@ class JSONCDecodeError(json.JSONDecodeError):
     __reduce__ = BaseException.__reduce__
 
     def __init__(
-        self,
-        formatted: str | None = None,
-        /,
-        *,
-        message: str | None = None,
-        source: str | None = None,
-        position: int | None = None,
-        reason: ErrorKind | None = None,
+        self, *formatted: str, **details: Unpack[_ErrorDetails]
     ) -> None:
         """Record a structured failure at its original source location."""
-        if formatted is not None:
+        if formatted:
             # Pickle reapplies the original fields after this constructor.
+            (display_message,) = formatted
             self.reason = ErrorKind.SYNTAX
-            super().__init__(msg=formatted, doc="", pos=0)
-            self.args = (formatted,)
-            return
-        if (
-            message is None
-            or source is None
-            or position is None
-            or reason is None
-        ):
-            msg = "Provide message, source, position, and reason"
-            raise TypeError(msg)
+            super().__init__(msg=display_message, doc="", pos=0)
+            self.args = (display_message,)
+        else:
+            self._initialize(**details)
+
+    def _initialize(
+        self, *, message: str, source: str, position: int, reason: ErrorKind
+    ) -> None:
+        """Initialize the source position and user-facing message."""
         self.reason = reason
         super().__init__(msg=message, doc=source, pos=position)
         prefix = source[:position].replace("\r\n", "\n")
