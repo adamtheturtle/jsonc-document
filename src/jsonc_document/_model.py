@@ -7,6 +7,17 @@ from typing import TypedDict, Unpack
 
 from jsonc_document.types import Scalar, Value
 
+__all__ = (
+    "Document",
+    "ErrorKind",
+    "JSONCDecodeError",
+    "Node",
+    "Token",
+    "TokenKind",
+    # Older pickles look up the original constructor by module and name.
+    "_restore_error",
+)
+
 
 class TokenKind(enum.Enum):
     """The lexical categories retained in a document."""

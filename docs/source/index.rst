@@ -11,7 +11,9 @@ API reference
    :members:
    :imported-members:
    :undoc-members:
-   :exclude-members: Scalar, Value
+   :exclude-members: Scalar, Value, JSONCDecodeError
+
+.. autoexception:: jsonc_document.JSONCDecodeError(*, message, source, position, reason)
 
 .. automodule:: jsonc_document.types
    :members:
