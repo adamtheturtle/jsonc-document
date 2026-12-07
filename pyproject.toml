@@ -44,6 +44,7 @@ dev = [
     "no-defaults==2026.9.1",
     "no-tuple-returns==2026.12.7",
     "prek==0.5.12",
+    "pydoclint==0.12.0",
     "pydocstringformatter==1.0.0",
     "pylint[spelling]==4.1.5",
     "pylint-per-file-ignores==4.0.0",
@@ -170,6 +171,16 @@ SPELLING.spelling-dict = "en_US"
 SPELLING.spelling-private-dict-file = "spelling_private_dict.txt"
 SPELLING.spelling-store-unknown-words = "no"
 
+[tool.pydoclint]
+allow-init-docstring = true
+arg-type-hints-in-docstring = false
+check-return-types = false
+check-style-mismatch = true
+check-yield-types = false
+include-stub-files = true
+should-declare-assert-error-if-assert-statement-exists = true
+style = "google"
+
 [tool.interrogate]
 fail-under = 100
 ignore-overloaded-functions = true
@@ -196,7 +207,15 @@ ignore = [
 
 [tool.vulture]
 exclude = [ ".venv", "build", "doccmd_", "docs/build" ]
-ignore_names = [ "author", "extensions", "html_theme", "linkcheck_retries", "nitpicky", "spelling_word_list_filename" ]
+ignore_names = [
+    "author",
+    "coverage_modules",
+    "extensions",
+    "html_theme",
+    "linkcheck_retries",
+    "nitpicky",
+    "spelling_word_list_filename",
+]
 min_confidence = 80
 
 [tool.pyproject-fmt]
