@@ -64,7 +64,7 @@ dev = [
     "sphinx-lint==1.0.2",
     "sphinx-pyproject==0.3.0",
     "sphinxcontrib-spelling==8.0.2",
-    "strict-kwargs==2026.11.14",
+    "strict-kwargs==2026.12.7.post1",
     "towncrier==26.9.0",
     "ty==0.0.114",
     "vale==3.28.1.0",
@@ -299,3 +299,7 @@ layers = [
 containers = [
     "jsonc_document",
 ]
+
+[tool.strict_kwargs]
+require_explicit_parameter_kinds = true
+definition_paths = [ "src" ]
