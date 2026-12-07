@@ -196,7 +196,7 @@ ignore = [
 
 [tool.vulture]
 exclude = [ ".venv", "build", "doccmd_", "docs/build" ]
-ignore_names = [ "author", "extensions", "html_theme", "linkcheck_retries", "nitpicky", "spelling_word_list_filename" ]
+ignore_names = [ "author", "coverage_modules", "extensions", "html_theme", "linkcheck_retries", "nitpicky", "spelling_word_list_filename" ]
 min_confidence = 80
 
 [tool.pyproject-fmt]

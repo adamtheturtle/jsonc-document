@@ -21,3 +21,5 @@ autodoc_type_aliases = {
     "Scalar": "jsonc_document.types.Scalar",
 }
 intersphinx_mapping = {"python": ("https://docs.python.org/3", None)}
+
+coverage_modules = ["jsonc_document"]
