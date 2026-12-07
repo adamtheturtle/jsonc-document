@@ -228,6 +228,15 @@ def test_json_superset(value: Value) -> None:
     assert actual == value
 
 
+def test_exception_requires_structured_details() -> None:
+    """Direct construction requires the structured error fields."""
+    with pytest.raises(
+        expected_exception=TypeError,
+        match="Provide message, source, position, and reason",
+    ):
+        _ = JSONCDecodeError()
+
+
 def test_exception_copy() -> None:
     """Exceptions retain structured details across serialization
     boundaries.
