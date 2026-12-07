@@ -3,7 +3,8 @@
 import dataclasses
 import enum
 import json
-from typing import TypedDict, Unpack
+from collections.abc import Callable
+from typing import TypedDict, Unpack, override
 
 from jsonc_document.types import Scalar, Value
 
@@ -16,6 +17,11 @@ __all__ = (
     "TokenKind",
     # Older pickles look up the original constructor by module and name.
     "_restore_error",
+)
+
+
+_REDUCE_EXCEPTION: Callable[[BaseException], str | tuple[object, ...]] = (
+    BaseException.__reduce__
 )
 
 
@@ -119,11 +125,14 @@ class JSONCDecodeError(json.JSONDecodeError):
     """
 
     reason: ErrorKind
+    lineno: int
+    colno: int
     args: tuple[object, ...]
 
-    # The built-in exception reducer preserves both the display message
-    # and the instance fields, including the structured reason.
-    __reduce__ = BaseException.__reduce__
+    @override
+    def __reduce__(self) -> str | tuple[object, ...]:
+        """Preserve instance fields using the built-in exception reducer."""
+        return _REDUCE_EXCEPTION(self)
 
     def __init__(
         self, *formatted: str, **details: Unpack[_ErrorDetails]
@@ -134,31 +143,25 @@ class JSONCDecodeError(json.JSONDecodeError):
             (display_message,) = formatted
             self.reason = ErrorKind.SYNTAX
             super().__init__(msg=display_message, doc="", pos=0)
+            self.lineno = 1
+            self.colno = 1
             self.args = (display_message,)
-        else:
-            self._initialize(
-                message=details["message"],
-                source=details["source"],
-                position=details["position"],
-                reason=details["reason"],
-            )
-
-    def _initialize(
-        self, *, message: str, source: str, position: int, reason: ErrorKind
-    ) -> None:
-        """Initialize the source position and user-facing message."""
-        self.reason = reason
+            return
+        message = details["message"]
+        source = details["source"]
+        position = details["position"]
+        self.reason = details["reason"]
         super().__init__(msg=message, doc=source, pos=position)
         prefix = source[:position].replace("\r\n", "\n")
         for ending in ("\r",):
             prefix = prefix.replace(ending, "\n")
         self.lineno = prefix.count("\n") + 1
         self.colno = len(prefix.rsplit(sep="\n", maxsplit=1)[-1]) + 1
-        formatted = (
+        display_message = (
             f"{message}: line {self.lineno} column {self.colno} "
             f"(char {position})"
         )
-        self.args = (formatted,)
+        self.args = (display_message,)
 
 
 def _restore_error(
