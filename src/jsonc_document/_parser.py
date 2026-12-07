@@ -27,7 +27,7 @@ class _State(enum.Enum):
     SEPARATOR = enum.auto()
 
 
-@dataclasses.dataclass
+@dataclasses.dataclass(kw_only=True)
 class _Frame:
     """A collection currently being assembled."""
 
@@ -46,7 +46,7 @@ class _Frame:
         self.state = state
 
 
-@dataclasses.dataclass
+@dataclasses.dataclass(kw_only=True)
 class _Parser:
     """Consume syntax tokens while retaining their original positions."""
 

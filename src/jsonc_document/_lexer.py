@@ -41,7 +41,7 @@ def _error(*, source: str, position: int, message: str) -> JSONCDecodeError:
     )
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True, slots=True, kw_only=True)
 class _DecodedText:
     """A decoded lexical item and where scanning should resume."""
 
