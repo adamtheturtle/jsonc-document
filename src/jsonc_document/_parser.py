@@ -179,7 +179,7 @@ class _Parser:
         token.
         """
         root: Node | None = None
-        state = _State.VALUE
+        state: _State = _State.VALUE
         for token in self.tokens:
             if root is not None:
                 raise self.error(
