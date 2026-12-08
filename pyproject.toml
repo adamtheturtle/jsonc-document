@@ -328,4 +328,3 @@ ignore_definitions = [
     "src.jsonc_document._model.Node",
     "src.jsonc_document._model.Token",
 ]
-definition_paths = [ "src" ]
