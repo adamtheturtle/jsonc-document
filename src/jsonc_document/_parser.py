@@ -214,12 +214,12 @@ class _Parser:
                 )
             completed = (
                 self.advance(token=token)
-                if self.frames
+                if bool(self.frames)
                 else self.read_value(token=token)
             )
             if completed is None:
                 continue
-            if self.frames:
+            if bool(self.frames):
                 self.accept(node=completed)
             else:
                 root = completed
