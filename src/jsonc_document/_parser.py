@@ -62,7 +62,7 @@ class _Parser:
         frame = self.frames[-1]
         frame.children.append(node)
         if frame.opening.text == "{":
-            name = str(frame.keys[-1].value)
+            name = str(object=frame.keys[-1].value)
             frame.values[name] = node.value
 
     def close(self, *, token: Token) -> Node:
