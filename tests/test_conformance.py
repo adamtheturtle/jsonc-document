@@ -10,7 +10,7 @@ _CASES = sorted((Path(__file__).parent / "conformance").glob(pattern="*.json"))
 
 
 @pytest.mark.parametrize(argnames="path", argvalues=_CASES, ids=str)
-def test_conformance(path: Path) -> None:
+def test_conformance(*, path: Path) -> None:
     """Apply JSON grammar with explicit comment and duplicate-key policies."""
     source = path.read_bytes().decode(encoding="utf-8")
     accepted_comments = {
