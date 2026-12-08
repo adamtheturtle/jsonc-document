@@ -328,3 +328,10 @@ ignore_definitions = [
     "src.jsonc_document._model.Node",
     "src.jsonc_document._model.Token",
 ]
+
+[tool.fixit]
+disable = [ "fixit.rules" ]
+enable = [
+    "fixit.rules:NoNamedTuple",
+    "fixit.rules.extra:ExplicitFrozenDataclass",
+]
