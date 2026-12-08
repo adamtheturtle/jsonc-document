@@ -46,14 +46,13 @@ class _Frame:
         self.state = state
 
 
-@dataclasses.dataclass(frozen=False, kw_only=True)
+@dataclasses.dataclass(frozen=True, kw_only=True)
 class _Parser:
     """Consume syntax tokens while retaining their original positions."""
 
     source: str
     tokens: tuple[Token, ...]
     frames: list[_Frame]
-    root: Node | None
 
     def error(
         self, *, token: Token, message: str, reason: ErrorKind
@@ -67,10 +66,7 @@ class _Parser:
         )
 
     def accept(self, *, node: Node) -> None:
-        """Attach a completed node to its parent or the document root."""
-        if not bool(self.frames):
-            self.root = node
-            return
+        """Attach a completed node to its parent collection."""
         frame = self.frames[-1]
         frame.children.append(node)
         if frame.pending_key is not None:
@@ -79,46 +75,41 @@ class _Parser:
             frame.pending_key = None
         frame.expect(state=_State.SEPARATOR)
 
-    def close(self, *, token: Token) -> None:
-        """Finish the current collection and attach its complete tree."""
+    def close(self, *, token: Token) -> Node:
+        """Finish the current collection and return its complete tree."""
         frame = self.frames.pop()
         value: Value
         if frame.opening.text == "[":
             value = [child.value for child in frame.children]
         else:
             value = frame.values
-        self.accept(
-            node=Node(
-                value=value,
-                start=frame.opening.start,
-                end=token.end,
-                children=tuple(frame.children),
-                keys=tuple(frame.keys),
-                commas=tuple(frame.commas),
-            )
+        return Node(
+            value=value,
+            start=frame.opening.start,
+            end=token.end,
+            children=tuple(frame.children),
+            keys=tuple(frame.keys),
+            commas=tuple(frame.commas),
         )
 
-    def advance(self, *, token: Token) -> bool:
-        """Consume collection punctuation and keys before reading a
-        value.
-        """
+    def advance(self, *, token: Token) -> Node | None:
+        """Consume a token and return any completed node."""
         frame = self.frames[-1]
         closing = "]" if frame.opening.text == "[" else "}"
         if frame.state == _State.SEPARATOR:
             if token.text == closing:
-                self.close(token=token)
-            elif token.text == ",":
+                return self.close(token=token)
+            if token.text == ",":
                 frame.commas.append(token)
                 frame.expect(
                     state=_State.ARRAY_VALUE if closing == "]" else _State.KEY
                 )
-            else:
-                raise self.error(
-                    token=token,
-                    message="Expected comma or closing delimiter",
-                    reason=ErrorKind.SYNTAX,
-                )
-            return True
+                return None
+            raise self.error(
+                token=token,
+                message="Expected comma or closing delimiter",
+                reason=ErrorKind.SYNTAX,
+            )
         if (
             frame.state in {_State.KEY, _State.ARRAY_VALUE}
             and token.text == closing
@@ -129,11 +120,10 @@ class _Parser:
                     message="Trailing commas are not allowed",
                     reason=ErrorKind.SYNTAX,
                 )
-            self.close(token=token)
-            return True
+            return self.close(token=token)
         if frame.state == _State.KEY:
             self.read_key(token=token)
-            return True
+            return None
         if frame.state == _State.COLON:
             if token.text != ":":
                 raise self.error(
@@ -142,8 +132,8 @@ class _Parser:
                     reason=ErrorKind.SYNTAX,
                 )
             frame.expect(state=_State.VALUE)
-            return True
-        return False
+            return None
+        return self.read_value(token=token)
 
     def read_key(self, *, token: Token) -> None:
         """Decode a member name and reject repeated keys."""
@@ -165,7 +155,7 @@ class _Parser:
         frame.pending_name = token.value
         frame.expect(state=_State.COLON)
 
-    def read_value(self, *, token: Token) -> None:
+    def read_value(self, *, token: Token) -> Node | None:
         """Read a scalar or open another collection."""
         if token.text in {"[", "{"}:
             if len(self.frames) == _MAX_DEPTH:
@@ -189,7 +179,7 @@ class _Parser:
                     else _State.KEY,
                 )
             )
-            return
+            return None
         value: Value = token.value
         if token.kind not in {
             TokenKind.NUMBER,
@@ -201,32 +191,39 @@ class _Parser:
                 message="Expected a JSONC value",
                 reason=ErrorKind.SYNTAX,
             )
-        self.accept(
-            node=Node(
-                value=value,
-                start=token.start,
-                end=token.end,
-                children=(),
-                keys=(),
-                commas=(),
-            )
+        return Node(
+            value=value,
+            start=token.start,
+            end=token.end,
+            children=(),
+            keys=(),
+            commas=(),
         )
 
     def parse(self) -> Node:
         """Build a complete syntax tree or report the first invalid
         token.
         """
+        root: Node | None = None
         for token in self.tokens:
-            if self.root is not None and not bool(self.frames):
+            if root is not None:
                 raise self.error(
                     token=token,
                     message="Unexpected data after the root value",
                     reason=ErrorKind.SYNTAX,
                 )
-            if bool(self.frames) and self.advance(token=token):
+            completed = (
+                self.advance(token=token)
+                if self.frames
+                else self.read_value(token=token)
+            )
+            if completed is None:
                 continue
-            self.read_value(token=token)
-        if self.root is None:
+            if self.frames:
+                self.accept(node=completed)
+            else:
+                root = completed
+        if root is None:
             message = (
                 "Unterminated collection"
                 if bool(self.frames)
@@ -238,7 +235,7 @@ class _Parser:
                 position=len(self.source),
                 reason=ErrorKind.SYNTAX,
             )
-        return self.root
+        return root
 
 
 def parse(*, source: str) -> Document:
@@ -255,7 +252,7 @@ def parse(*, source: str) -> Document:
         for token in tokens
         if token.kind not in {TokenKind.COMMENT, TokenKind.WHITESPACE}
     )
-    root = _Parser(source=source, tokens=syntax, frames=[], root=None).parse()
+    root = _Parser(source=source, tokens=syntax, frames=[]).parse()
     return Document(source=source, root=root, tokens=tokens)
 
 
