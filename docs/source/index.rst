@@ -21,4 +21,5 @@ API reference
 
    contributing
    parsing
+   changelog/2026.12.11
    changelog/2026.10.15
