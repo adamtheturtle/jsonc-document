@@ -16,7 +16,7 @@ Use the pinned uv version from ``pyproject.toml`` and Python 3.14 for developmen
 Source and tests require complete statement and branch coverage.
 Public APIs require complete type information, checked by Mypy, Pyright, Pyrefly, and ty.
 Ruff, Pylint, documentation checks, dependency checks, and package metadata checks run through prek.
-CI tests Python 3.12 through 3.15 on Linux and Windows.
+CI tests Python 3.13 through 3.15 on Linux and Windows.
 Add regression tests through the public API when changing parser behavior.
 
 The vendored JSONC test corpus retains its upstream MIT license and source revision.

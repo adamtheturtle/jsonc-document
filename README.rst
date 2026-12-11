@@ -2,7 +2,7 @@ jsonc-document
 ==============
 
 A typed JSONC parser that preserves comments, tokens, and source spans.
-It requires Python 3.12 or newer and has no runtime dependencies.
+It requires Python 3.13 or newer and has no runtime dependencies.
 
 Installation
 ------------
