@@ -54,7 +54,7 @@ dev = [
     "pytest==9.2.0",
     "pytest-beartype==0.3.0",
     "pytest-cov==7.1.0",
-    "pytest-fail-on-skip==2026.12.16",
+    "pytest-fail-on-skip==2026.12.16.1",
     "pytest-xdist==3.8.0",
     "ruff==0.17.6",
     "shellcheck-py==0.11.0.1",
@@ -258,7 +258,6 @@ addopts = [ "--strict-config", "--strict-markers" ]
 beartype_packages = [ "jsonc_document" ]
 beartype_test_fixtures = true
 beartype_tests = true
-fail_on_skip = [ "." ]
 log_cli = true
 xfail_strict = true
 
