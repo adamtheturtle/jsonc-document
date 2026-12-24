@@ -10,7 +10,6 @@ __pycache__/
 build/
 dist/
 docs/build/
-styles/*
-!styles/snapper/
+styles/
 .DS_Store
 uv.lock
